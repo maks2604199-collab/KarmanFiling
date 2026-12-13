@@ -1,0 +1,60 @@
+name: Build Monster Escape
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Build and test server + desktop
+        run: gradle :server:test :server:installDist :game:desktop:installDist --no-daemon
+      - name: Smoke-test live multiplayer server
+        shell: bash
+        run: |
+          ME_PORT=55123 server/build/install/server/bin/server >/tmp/monster-escape-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          python3 - <<'PY'
+          import socket, time
+          for _ in range(40):
+              try:
+                  socket.create_connection(("127.0.0.1", 55123), timeout=1).close()
+                  break
+              except OSError:
+                  time.sleep(0.5)
+          else:
+              raise SystemExit("Server did not start")
+          PY
+          python3 scripts/server_smoke_test.py 127.0.0.1 55123
+      - name: Build Android APK
+        run: gradle :game:android:assembleDebug --no-daemon
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: monster-escape-debug-apk
+          path: game/android/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - name: Upload server distribution
+        uses: actions/upload-artifact@v4
+        with:
+          name: monster-escape-server
+          path: server/build/install/server/**
+          if-no-files-found: error

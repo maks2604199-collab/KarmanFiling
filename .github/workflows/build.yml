@@ -23,12 +23,7 @@ jobs:
         with:
           gradle-version: '8.7'
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+        uses: android-actions/setup-android@v4
       - name: Build and test server + desktop
         run: gradle :server:test :server:installDist :game:desktop:installDist --no-daemon
       - name: Smoke-test live multiplayer server

@@ -32,7 +32,7 @@ jobs:
           test -d "$ANDROID_NDK"
           git clone --depth 1 --branch 5.5 https://github.com/raysan5/raylib.git raylib
           make -C raylib/src PLATFORM=PLATFORM_ANDROID ANDROID_NDK="$ANDROID_NDK" ANDROID_ARCH=arm64 ANDROID_API_VERSION=29 RAYLIB_LIBTYPE=STATIC
-          mkdir -p raylib/examples/monster_escape
+          mkdir -p raylib/examples/monster_escape raylib/examples/resources
           cp src/main.cpp src/net_client.cpp src/net_client.hpp raylib/examples/monster_escape/
           cp assets/app_icon_36.png raylib/examples/monster_escape/icon-36.png
           cp assets/app_icon_48.png raylib/examples/monster_escape/icon-48.png

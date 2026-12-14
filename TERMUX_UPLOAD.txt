@@ -1,0 +1,9 @@
+\
+# After downloading MonsterEscapeCPP_Full.zip into Downloads and extracting it:
+pkg update -y && pkg install git unzip -y
+cd ~/storage/downloads/MonsterEscapeCPP
+bash PUSH_TO_GITHUB.sh
+
+# This pushes the new project into a separate branch of the most recently used repo:
+# https://github.com/maks2604199-collab/KarmanFiling/tree/monster-escape-cpp
+# Existing main branch is not overwritten. GitHub Actions builds will start on that branch.

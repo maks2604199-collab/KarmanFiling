@@ -1,0 +1,45 @@
+name: Build Monster Escape client and server
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Configure server
+        run: cmake -S . -B build-server -DENABLE_GAME=OFF -DENABLE_SERVER=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build server
+        run: cmake --build build-server --parallel 2
+      - name: Test room creation and multiplayer start
+        run: ctest --test-dir build-server --output-on-failure
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MonsterEscape-Server-Linux
+          path: build-server/me_server
+
+  desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install desktop dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ make \
+            libx11-dev libxrandr-dev libxi-dev libxcursor-dev \
+            libxinerama-dev libxkbcommon-dev libgl1-mesa-dev
+      - name: Configure
+        run: cmake -S . -B build -DENABLE_GAME=ON -DENABLE_SERVER=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MonsterEscape-Desktop-Linux
+          path: |
+            build/MonsterEscape
+            build/me_server

@@ -17,7 +17,7 @@ jobs:
         uses: android-actions/setup-android@v4
         with:
           packages: "platform-tools"
-      - name: Install Android SDK packages
+      - name: Install Android SDK and NDK packages
         run: |
           set -euxo pipefail
           sdkmanager --install "platforms;android-29" "build-tools;35.0.0" "ndk;27.2.12479018"
@@ -31,26 +31,26 @@ jobs:
           export ANDROID_NDK="$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION"
           test -d "$ANDROID_NDK"
           git clone --depth 1 --branch 5.5 https://github.com/raysan5/raylib.git raylib
-          make -C raylib/src PLATFORM=PLATFORM_ANDROID ANDROID_NDK="$ANDROID_NDK" ANDROID_ARCH=arm64 ANDROID_API_VERSION=29 RAYLIB_LIBTYPE=STATIC
-          mkdir -p raylib/examples/monster_escape raylib/examples/resources
-          cp src/main.cpp src/net_client.cpp src/net_client.hpp raylib/examples/monster_escape/
-          cp assets/app_icon_36.png raylib/examples/monster_escape/icon-36.png
-          cp assets/app_icon_48.png raylib/examples/monster_escape/icon-48.png
-          cp assets/app_icon_72.png raylib/examples/monster_escape/icon-72.png
+          make -C raylib/src PLATFORM=PLATFORM_ANDROID ANDROID_NDK="$ANDROID_NDK" ANDROID_ARCH=ARM64 ANDROID_API_VERSION=29 RAYLIB_LIBTYPE=STATIC
+          mkdir -p raylib/examples/resources
+          cp src/main.cpp src/net_client.cpp src/net_client.hpp raylib/examples/
+          cp assets/app_icon_36.png raylib/examples/icon-36.png
+          cp assets/app_icon_48.png raylib/examples/icon-48.png
+          cp assets/app_icon_72.png raylib/examples/icon-72.png
           python3 scripts/patch_raylib_android.py raylib/examples/Makefile.Android
           make -C raylib/examples -f Makefile.Android \
             RAYLIB_PATH=.. \
             PROJECT_NAME=monster_escape \
-            PROJECT_SOURCE_FILES="monster_escape/main.cpp monster_escape/net_client.cpp" \
+            PROJECT_SOURCE_FILES="main.cpp net_client.cpp" \
             APP_LABEL_NAME="Monster Escape" \
             APP_COMPANY_NAME=me \
             APP_PRODUCT_NAME=monsterescape \
             APP_VERSION_CODE=1 \
             APP_VERSION_NAME=0.2.1 \
             APP_SCREEN_ORIENTATION=landscape \
-            APP_ICON_LDPI=monster_escape/icon-36.png \
-            APP_ICON_MDPI=monster_escape/icon-48.png \
-            APP_ICON_HDPI=monster_escape/icon-72.png \
+            APP_ICON_LDPI=icon-36.png \
+            APP_ICON_MDPI=icon-48.png \
+            APP_ICON_HDPI=icon-72.png \
             ANDROID_HOME="$ANDROID_HOME" \
             ANDROID_NDK="$ANDROID_NDK" \
             ANDROID_BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0" \

@@ -81,13 +81,24 @@ The workflow uses raylib's Android makefile and patches it for C++17, modern `ja
 
 ## Termux upload
 
-The included `PUSH_TO_GITHUB.sh` script uploads this project to a separate `monster-escape-cpp` branch in the previously used `maks2604199-collab/KarmanFiling` repository. The existing `main` branch is not overwritten. In Termux, extract the archive, open the project directory and run:
+Create a new empty GitHub repository named `Monster-Escape-CPP` under `maks2604199-collab`, then in Termux extract the ZIP and run:
 
 ```bash
-bash PUSH_TO_GITHUB.sh
+pkg update -y
+pkg install git -y
+cd ~/storage/downloads/MonsterEscapeCPP
+git init
+git add .
+git commit -m "Monster Escape C++ 3D multiplayer"
+git branch -M main
+git remote add origin https://github.com/maks2604199-collab/Monster-Escape-CPP.git
+git push -u origin main
 ```
 
-The script uses your existing Git credentials. Never paste a GitHub access token into this chat. Both GitHub Actions workflows run on this branch and publish build artifacts when their jobs finish successfully.
+If Git says that `origin` already exists, use:
+```bash
+git remote set-url origin https://github.com/maks2604199-collab/Monster-Escape-CPP.git
+```
 
 ## Current limitations
 

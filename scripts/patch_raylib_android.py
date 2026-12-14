@@ -8,12 +8,14 @@ text = path.read_text(encoding="utf-8")
 
 text = text.replace(
     "PROJECT_SOURCE_FILES ?= raylib_game.c",
-    "PROJECT_SOURCE_FILES ?= monster_escape/main.cpp monster_escape/net_client.cpp"
+    "PROJECT_SOURCE_FILES ?= main.cpp net_client.cpp"
 )
 text = text.replace(
     "OBJS = $(patsubst %.c, $(PROJECT_BUILD_PATH)/obj/%.o, $(PROJECT_SOURCE_FILES))",
     "OBJS = $(patsubst %.cpp, $(PROJECT_BUILD_PATH)/obj/%.o, $(filter %.cpp,$(PROJECT_SOURCE_FILES))) $(patsubst %.c, $(PROJECT_BUILD_PATH)/obj/%.o, $(filter %.c,$(PROJECT_SOURCE_FILES)))"
 )
+# Keep source files in the examples root so raylib's Makefile writes objects
+# directly into its already-created obj directory (no nested output path).
 # Add the ARM64 C++ compiler beside the ARM64 C compiler definition.
 needle = "CC = $(ANDROID_TOOLCHAIN)/bin/aarch64-linux-android$(ANDROID_API_VERSION)-clang"
 text = text.replace(needle, needle + "\nCXX = $(ANDROID_TOOLCHAIN)/bin/aarch64-linux-android$(ANDROID_API_VERSION)-clang++")
@@ -50,6 +52,13 @@ text = text.replace(old_javac, new_javac)
 text = text.replace(
     "$(ANDROID_BUILD_TOOLS)/dx --verbose --dex --output=$(PROJECT_BUILD_PATH)/bin/classes.dex $(PROJECT_BUILD_PATH)/obj",
     "find $(PROJECT_BUILD_PATH)/obj -name '*.class' -print0 | xargs -0 $(ANDROID_BUILD_TOOLS)/d8 --lib $(ANDROID_HOME)/platforms/android-$(ANDROID_API_VERSION)/android.jar --min-api 29 --output $(PROJECT_BUILD_PATH)/bin"
+)
+
+# raylib 5.5's Android makefile has an inverted resources-directory test.
+# Make the copy conditional so an empty/missing resources folder is harmless.
+text = text.replace(
+    '@[ -d "$(PROJECT_RESOURCES_PATH)" ] || cp -rf $(PROJECT_RESOURCES_PATH) $(PROJECT_BUILD_PATH)/assets/$(PROJECT_RESOURCES_PATH)',
+    '@if [ -d "$(PROJECT_RESOURCES_PATH)" ]; then cp -rf $(PROJECT_RESOURCES_PATH) $(PROJECT_BUILD_PATH)/assets/; fi'
 )
 
 # The client uses TCP sockets, so the APK must request internet access.

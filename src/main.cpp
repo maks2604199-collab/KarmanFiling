@@ -189,12 +189,12 @@ void drawWorld(const NetState& s, float dt, bool driver, bool pulseDown) {
     ClearBackground(Color{12,17,29,255});
     BeginMode3D(cam);
     DrawPlane({0,-0.08f,-35.0f},{100,180},Color{30,35,40,255});
-    DrawCube({0,-0.01f,-35.0f},{10.5f,0.12f,180.0f},Color{35,37,43,255});
+    DrawCube(Vector3{0,-0.01f,-35.0f},10.5f,0.12f,180.0f,Color{35,37,43,255});
     for (int z=-112; z<12; z+=9) {
-        DrawCube({0,0.07f,static_cast<float>(z)},{0.18f,0.025f,3.4f},Color{210,205,175,255});
+        DrawCube(Vector3{0,0.07f,static_cast<float>(z)},0.18f,0.025f,3.4f,Color{210,205,175,255});
     }
-    DrawCube({-5.3f,0.12f,-35},{0.25f,0.22f,180},Color{170,50,44,255});
-    DrawCube({5.3f,0.12f,-35},{0.25f,0.22f,180},Color{170,50,44,255});
+    DrawCube(Vector3{-5.3f,0.12f,-35},0.25f,0.22f,180.0f,Color{170,50,44,255});
+    DrawCube(Vector3{5.3f,0.12f,-35},0.25f,0.22f,180.0f,Color{170,50,44,255});
 
     DrawSphere({-25,35,-105},5.5f,Color{155,170,195,255});
     for (int i=0;i<18;i++) {
@@ -206,11 +206,11 @@ void drawWorld(const NetState& s, float dt, bool driver, bool pulseDown) {
             DrawSphere({x+0.2f,3.8f,z+0.1f},1.2f,Color{24,67,48,255});
         }
     }
-    DrawCube({12,4,-78},{6,8,7},Color{45,48,55,255});
-    DrawCube({12,8,-78},{7,0.3f,8},Color{82,66,54,255});
+    DrawCube(Vector3{12,4,-78},6.0f,8.0f,7.0f,Color{45,48,55,255});
+    DrawCube(Vector3{12,8,-78},7.0f,0.3f,8.0f,Color{82,66,54,255});
     // Vehicle
-    DrawCube({s.carX,0.65f,0.6f},{2.6f,1.05f,4.2f},Color{120,28,34,255});
-    DrawCube({s.carX,1.38f,0.25f},{1.7f,0.55f,1.9f},Color{28,39,52,255});
+    DrawCube(Vector3{s.carX,0.65f,0.6f},2.6f,1.05f,4.2f,Color{120,28,34,255});
+    DrawCube(Vector3{s.carX,1.38f,0.25f},1.7f,0.55f,1.9f,Color{28,39,52,255});
     for (int sx : {-1,1}) for (int sz : {-1,1}) {
         DrawCylinder({s.carX+sx*1.14f,0.36f,0.6f+sz*1.28f},0.43f,0.43f,0.28f,12,BLACK);
     }

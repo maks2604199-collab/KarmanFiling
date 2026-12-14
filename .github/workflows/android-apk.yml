@@ -1,6 +1,7 @@
 name: Build Monster Escape Android APK
 on:
   push:
+    branches: ["monster-escape-cpp"]
   workflow_dispatch:
 
 jobs:
@@ -12,18 +13,23 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK and NDK
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
+      - name: Install Android SDK packages
         run: |
-          sdkmanager "platforms;android-29" "build-tools;36.0.0" "ndk;28.2.13676358"
+          set -euxo pipefail
+          sdkmanager --install "platforms;android-29" "build-tools;35.0.0" "ndk;27.2.12479018"
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y make python3 git
       - name: Build Android APK
         env:
-          ANDROID_NDK_VERSION: "28.2.13676358"
+          ANDROID_NDK_VERSION: "27.2.12479018"
         run: |
           set -euxo pipefail
           export ANDROID_NDK="$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION"
+          test -d "$ANDROID_NDK"
           git clone --depth 1 --branch 5.5 https://github.com/raysan5/raylib.git raylib
           make -C raylib/src PLATFORM=PLATFORM_ANDROID ANDROID_NDK="$ANDROID_NDK" ANDROID_ARCH=arm64 ANDROID_API_VERSION=29 RAYLIB_LIBTYPE=STATIC
           mkdir -p raylib/examples/monster_escape
@@ -40,14 +46,14 @@ jobs:
             APP_COMPANY_NAME=me \
             APP_PRODUCT_NAME=monsterescape \
             APP_VERSION_CODE=1 \
-            APP_VERSION_NAME=0.2.0 \
+            APP_VERSION_NAME=0.2.1 \
             APP_SCREEN_ORIENTATION=landscape \
             APP_ICON_LDPI=monster_escape/icon-36.png \
             APP_ICON_MDPI=monster_escape/icon-48.png \
             APP_ICON_HDPI=monster_escape/icon-72.png \
             ANDROID_HOME="$ANDROID_HOME" \
             ANDROID_NDK="$ANDROID_NDK" \
-            ANDROID_BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0" \
+            ANDROID_BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0" \
             ANDROID_API_VERSION=29 \
             ANDROID_ARCH=ARM64 \
             RAYLIB_LIBTYPE=STATIC
